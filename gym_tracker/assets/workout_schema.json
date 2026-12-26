@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gym Tracker — импорт тренировок v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "workouts"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "workouts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/workout"
+      }
+    }
+  },
+  "$defs": {
+    "workout": {
+      "type": "object",
+      "required": [
+        "date",
+        "name",
+        "exercises"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "muscle_groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "start_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "end_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "duration_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exercise"
+          }
+        }
+      }
+    },
+    "exercise": {
+      "type": "object",
+      "required": [
+        "name",
+        "sets"
+      ],
+      "properties": {
+        "exercise_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "equipment": {
+          "enum": [
+            "barbell",
+            "dumbbell",
+            "machine",
+            "cable",
+            "bodyweight",
+            "other",
+            null
+          ]
+        },
+        "load_type": {
+          "enum": [
+            "external",
+            "bodyweight",
+            "assisted",
+            "cardio",
+            "other",
+            null
+          ]
+        },
+        "muscle_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "additional_muscle_groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "bar_weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          }
+        }
+      }
+    },
+    "set": {
+      "type": "object",
+      "properties": {
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "reps": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "type": {
+          "enum": [
+            "warmup",
+            "working",
+            "failure",
+            "drop",
+            "drop_set",
+            "dropset",
+            null
+          ]
+        },
+        "rest_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "failure": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "weight_mode": {
+          "enum": [
+            "total",
+            "bar_plates",
+            "dumbbell_each",
+            "dumbbell_pair",
+            "bodyweight",
+            "added",
+            "assisted",
+            null
+          ]
+        },
+        "bar_weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "plates_weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000000
+        }
+      }
+    }
+  }
+}

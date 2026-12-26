@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "workouts": [
+    {
+      "date": "2027-01-05",
+      "name": "Грудь и трицепс",
+      "muscle_groups": [
+        "Грудь",
+        "Трицепс"
+      ],
+      "start_time": "14:00",
+      "end_time": "15:45",
+      "duration_minutes": 105,
+      "notes": "Демонстрационная запись",
+      "exercises": [
+        {
+          "name": "Жим штанги лёжа",
+          "equipment": "barbell",
+          "muscle_group": "Грудь",
+          "load_type": "external",
+          "sets": [
+            {
+              "number": 1,
+              "weight_kg": null,
+              "weight_mode": "bar_plates",
+              "bar_weight_kg": 20,
+              "plates_weight_kg": 0,
+              "reps": 10,
+              "type": "warmup",
+              "rest_seconds": 60,
+              "notes": "Вес грифа известен для этого примера"
+            },
+            {
+              "number": 2,
+              "weight_kg": 47.5,
+              "weight_mode": "total",
+              "reps": 12,
+              "type": "working",
+              "rest_seconds": 120
+            },
+            {
+              "number": 3,
+              "weight_kg": 55,
+              "weight_mode": "total",
+              "reps": 8,
+              "type": "working",
+              "failure": true,
+              "rest_seconds": null
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

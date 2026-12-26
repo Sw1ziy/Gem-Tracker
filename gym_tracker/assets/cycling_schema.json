@@ -1,0 +1,326 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gym Tracker — импорт активности и поездок v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "activities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "units": {
+      "type": "object",
+      "properties": {
+        "distance": {
+          "const": "km"
+        },
+        "speed": {
+          "const": "km/h"
+        },
+        "height": {
+          "const": "m"
+        },
+        "weight": {
+          "const": "kg"
+        },
+        "calories": {
+          "const": "kcal"
+        },
+        "duration": {
+          "const": "s"
+        },
+        "heart_rate": {
+          "const": "bpm"
+        }
+      }
+    },
+    "activities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/activity"
+      }
+    }
+  },
+  "$defs": {
+    "activity": {
+      "type": "object",
+      "required": [
+        "date",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "type": {
+          "enum": [
+            "cycling",
+            "courier",
+            "cardio",
+            "walking",
+            "other"
+          ]
+        },
+        "ride_type": {
+          "enum": [
+            "leisure",
+            "work",
+            "training",
+            "other",
+            null
+          ]
+        },
+        "route": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Маршрут"
+        },
+        "start_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "end_time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "duration_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Общая длительность в секундах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "moving_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Время движения в секундах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "stopped_seconds": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Время остановок в секундах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "distance_km": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Дистанция в километрах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "average_speed_kmh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Средняя скорость в км/ч",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "max_speed_kmh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Максимальная скорость в км/ч",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "elevation_gain_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Суммарный набор высоты в метрах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "elevation_loss_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Суммарный сброс высоты в метрах",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "average_hr_bpm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Средний пульс в ударах в минуту",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "max_hr_bpm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "Максимальный пульс в ударах в минуту",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Вес пользователя в килограммах",
+          "minimum": 0,
+          "maximum": 1000000000,
+          "exclusiveMinimum": 0
+        },
+        "calories_kcal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Оценка расхода в килокалориях",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "calories_min_kcal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Нижняя граница оценки в килокалориях",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "calories_max_kcal": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Верхняя граница оценки в килокалориях",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "met_override": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Указанный вручную MET, безразмерный",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "intensity": {
+          "enum": [
+            "light",
+            "moderate",
+            "vigorous",
+            null
+          ]
+        },
+        "calories_kind": {
+          "enum": [
+            "active",
+            "gross",
+            null
+          ]
+        },
+        "calories_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Источник оценки"
+        },
+        "calories_method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Метод оценки"
+        },
+        "calories_assumptions": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Допущения оценки"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Комментарий"
+        },
+        "data_source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Источник исходных данных"
+        },
+        "data_quality": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Ограничения исходных данных"
+        }
+      },
+      "if": {
+        "required": [
+          "calories_kcal"
+        ],
+        "properties": {
+          "calories_kcal": {
+            "type": "number"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "calories_kind"
+        ],
+        "properties": {
+          "calories_kind": {
+            "enum": [
+              "active",
+              "gross"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

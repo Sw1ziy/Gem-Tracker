@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #17243b; background: #edf2fb; }
+    body { margin: 0; }
+    main { max-width: 76rem; margin: auto; padding: 2rem clamp(1rem, 3vw, 3rem) 4rem; }
+    header { border-bottom: 3px solid #3475ce; margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 1rem; font-size: clamp(1.7rem, 5vw, 2.6rem); }
+    h2 { margin: 0 0 1rem; font-size: 1.45rem; }
+    h3 { margin: 1.3rem 0 .45rem; font-size: 1.12rem; }
+    p { margin: .35rem 0 .75rem; white-space: pre-line; overflow-wrap: anywhere; }
+    section { margin-bottom: 1.1rem; border: 1px solid #cdd9e9; border-radius: .75rem; background: #fff; padding: 1.2rem; }
+    .scroll { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: .5rem 0 .75rem; }
+    th, td { padding: .5rem .65rem; border-bottom: 1px solid #e0e7f2; text-align: left; vertical-align: top; }
+    thead { background: #eff5ff; }
+    td { white-space: pre-line; overflow-wrap: anywhere; }
+    .charts, .photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+    figure { min-width: 0; margin: 0; }
+    img { display: block; width: 100%; height: auto; }
+    .photos img { max-height: 37rem; object-fit: contain; }
+    figcaption { margin-top: .35rem; font-weight: 600; }
+    .muted { color: #4a5b74; }
+    @media print { :root { background: #fff; } main { padding: 0; } figure, tr { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+<main>
+<header><h1>{{ title }}</h1></header>
+
+{% macro stats_table(rows) %}
+<div class="scroll"><table>
+  <thead><tr><th scope="col">Показатель</th><th scope="col">Значение</th></tr></thead>
+  <tbody>{% for label, value in rows %}<tr><th scope="row">{{ label }}</th><td>{{ value | display }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+
+{% macro records_table(labels, rows) %}
+<div class="scroll"><table>
+  <thead><tr>{% for label in labels.values() %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in rows %}
+    <tr>{% for key in labels %}<td>{{ row.get(key) | display }}</td>{% endfor %}</tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endmacro %}
+
+{% if summary %}
+<section>
+  <h2>Общая статистика</h2>
+  {{ stats_table(summary) }}
+</section>
+{% endif %}
+
+{% if comparison[1] %}
+<section>
+  <h2>Сравнение периодов</h2>
+  <div class="scroll"><table>
+    <thead><tr><th scope="col">Показатель</th>{% for name in comparison[0] %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for label, values in comparison[1] %}
+      <tr><th scope="row">{{ label }}</th>{% for value in values %}<td>{{ value | display }}</td>{% endfor %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+{% if records %}
+<section>
+  <h2>Личные рекорды</h2>
+  {{ records_table(record_labels, records) }}
+</section>
+{% endif %}
+
+{% if report.charts %}
+<section>
+  <h2>Графики</h2>
+  <div class="charts">
+    {% for chart in report.charts %}
+    <figure>
+      <img src="{{ chart.data_uri }}" alt="{{ chart.title }}">
+      <figcaption>{{ chart.title }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% for workout in report.workouts %}
+<section>
+  <h2>{{ workout.date }} · {{ workout.name }}</h2>
+  {% if workout.get('muscle_groups') %}<p>{{ workout.muscle_groups | display }}</p>{% endif %}
+  {% if workout.get('start_time') or workout.get('end_time') %}
+  <p>Начало {{ workout.get('start_time') | display }} · Окончание {{ workout.get('end_time') | display }}</p>
+  {% endif %}
+  {% if workout.get('notes') %}<p>{{ workout.notes }}</p>{% endif %}
+  <details>
+    <summary>Статистика тренировки</summary>
+    {{ stats_table(workout_stats[loop.index0]) }}
+  </details>
+  {% for exercise in workout.get('exercises', []) %}
+  <h3>{{ exercise.name }}</h3>
+  {% set equipment = exercise.get('equipment') %}
+  {% set load = exercise.get('load_type') %}
+  {% set group = exercise.get('muscle_group') %}
+  {% if equipment or load or group %}
+  <p class="muted">{{ [equipment_labels.get(equipment, equipment), load_labels.get(load, load), group] | reject('none') | join(' · ') }}</p>
+  {% endif %}
+  {% if exercise.get('additional_muscle_groups') %}
+  <p class="muted">Дополнительные группы · {{ exercise.additional_muscle_groups | display }}</p>
+  {% endif %}
+  {% if exercise.get('bar_weight_kg') is not none %}
+  <p>Вес грифа из справочника {{ exercise.bar_weight_kg | display }} кг</p>
+  {% endif %}
+  {% if exercise.get('notes') %}<p>{{ exercise.notes }}</p>{% endif %}
+  {% if exercise.get('sets') %}
+  {{ records_table(set_labels, set_rows(exercise)) }}
+  {% else %}
+  <p class="muted">Подходы не записаны.</p>
+  {% endif %}
+  {% endfor %}
+</section>
+{% endfor %}
+
+{% for table in appendix_tables %}
+<section>
+  <h2>{{ table.title }}</h2>
+  {{ records_table(table.columns, table.rows) }}
+</section>
+{% endfor %}
+
+{% if report.measurements %}
+<section>
+  <h2>Замеры тела</h2>
+  {{ records_table(body_labels, report.measurements) }}
+</section>
+{% endif %}
+
+{% if report.photos %}
+<section>
+  <h2>Фотографии</h2>
+  <div class="photos">
+    {% for photo in report.photos %}
+    <figure>
+      <img src="{{ photo.data_uri }}" alt="{{ angle_labels.get(photo.angle, photo.angle) }}">
+      <figcaption>{{ photo.date }} · {{ angle_labels.get(photo.angle, photo.angle) }}</figcaption>
+      {% if photo.caption %}<p>{{ photo.caption }}</p>{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+</main>
+</body>
+</html>
+
